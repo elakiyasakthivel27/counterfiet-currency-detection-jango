@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Counterfeit Currency Detection</title>
+    <style>
+        body {
+            background: #181a20;
+            color: #fff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 700px;
+            margin: 80px auto;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #b5b5b5;
+            margin-bottom: 30px;
+        }
+        .upload-box {
+            background: #23252b;
+            border-radius: 12px;
+            padding: 32px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .upload-icon {
+            font-size: 2em;
+            color: #b5b5b5;
+        }
+        .browse-btn {
+            background: #23252b;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 8px 18px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.2s;
+        }
+        .browse-btn:hover {
+            background: #444;
+        }
+        .result {
+            margin-top: 30px;
+            font-size: 1.3em;
+            color: #00e676;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        label[for="currency_image"] {
+            cursor: pointer;
+        }
+        .limit {
+            color: #b5b5b5;
+            font-size: 0.95em;
+            margin-top: 8px;
+        }
+        .file-info {
+            background: none;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: flex-start;
+            margin: 0 auto 16px auto;
+            max-width: 500px;
+        }
+        .file-info .close-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-left: auto;
+        }
+        .image-preview {
+            margin: 24px auto 8px auto;
+            max-width: 500px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #23252b;
+            padding: 12px;
+        }
+        .image-preview img {
+            width: 100%;
+            border-radius: 8px;
+        }
+        .uploaded-label {
+            color: #b5b5b5;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Counterfeit Currency Detection</h1>
+        <div class="subtitle">
+            Upload an Currency image to check if it is fake or real.
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="upload-box">
+                <span class="upload-icon">&#128194;</span>
+                <label for="currency_image" class="browse-btn">Browse files</label>
+                <input type="file" id="currency_image" name="currency_image" accept=".jpg,.jpeg,.png" required>
+            </div>
+            <div class="limit">Limit 200MB per file &bull; JPG, JPEG, PNG</div>
+            <button type="submit" class="browse-btn" style="margin-top:18px;">Detect</button>
+        </form>
+        {% if file_url and file_name and file_size %}
+            <div class="file-info">
+                <span>&#128196;</span>
+                <span>{{ file_name }}</span>
+                <span>{{ file_size }}KB</span>
+                <form method="get" style="display:inline;">
+                    <button type="submit" class="close-btn" title="Remove">&times;</button>
+                </form>
+            </div>
+            <div class="image-preview">
+                <img src="{{ file_url }}" alt="Uploaded Image">
+            </div>
+            <div class="uploaded-label">Uploaded Image.</div>
+        {% endif %}
+        {% if result %}
+            <div class="result">
+                Prediction: <strong>{{ result }}</strong>
+            </div>
+            {% if accuracy %}
+            <div class="result" style="color:#00bcd4;">
+                Accuracy: <strong>{{ accuracy|floatformat:4 }}</strong><br>
+                Precision: <strong>{{ precision|floatformat:4 }}</strong><br>
+                Recall: <strong>{{ recall|floatformat:4 }}</strong><br>
+                F1 Score: <strong>{{ f1|floatformat:4 }}</strong>
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+    <script>
+        // Show file name on selection (optional)
+        const input = document.getElementById('currency_image');
+        const label = document.querySelector('label[for="currency_image"]');
+        input.addEventListener('change', function() {
+            if (input.files.length > 0) {
+                label.textContent = input.files[0].name;
+            } else {
+                label.textContent = 'Browse files';
+            }
+        });
+    </script>
+</body>
+</html>
